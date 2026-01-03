@@ -130,12 +130,8 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
-TWILIO_ACCOUNT_SID = ''
-TWILIO_AUTH_TOKEN  = ''
+
 WHATSAPP_PHONE_NUMBER  = "whatsapp:+14155238886"
 
 RAZORPAY_KEY_ID = "rzp_test_RbcohSoAcpOnj7"       # Public key
 RAZORPAY_KEY_SECRET = "Tg61jMWCl9Z9jK2EGWlkxBtG"   #
-
-#AC2d17ae1cd85e8afbb066359e06b86715 twillo_SID
-#3b1ec92410e85ed7ead6645634038523 twillo_Token
