@@ -1,0 +1,193 @@
+{% load static %}
+<!doctype html>
+<html lang="zxx">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<title>My Bookings</title>
+
+	<link rel="stylesheet" type="text/css" href="{% static '/css/swiper.min.css' %}">
+	<link rel="stylesheet" type="text/css" href="{% static '/css/style-starter.css' %}">
+
+	<style>
+		.ab-left p {
+			margin-bottom: 12px;
+			font-size: 16px;
+			line-height: 1.6;
+		}
+
+		.ready-more .btn {
+			margin-right: 10px;
+		}
+
+		.booking-card {
+			background: #fff;
+			padding: 25px;
+			border-radius: 10px;
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+			margin-bottom: 30px;
+		}
+
+		.ab-right img {
+			width: 100%;
+			max-width: 220px;
+			height: 300px;
+			object-fit: cover;
+			border-radius: 10px;
+			display: block;
+			margin: 0 auto 15px auto;
+		}
+
+		@media (max-width: 992px) {
+			.ab-right img {
+				max-width: 100%;
+				height: auto;
+			}
+		}
+
+		.star-rating {
+			display: flex;
+			flex-direction: row-reverse;
+			justify-content: center;
+			margin-top: 10px;
+		}
+
+		.star-rating input[type="radio"] {
+			display: none;
+		}
+
+		.star-rating label {
+			font-size: 32px;
+			color: #ccc;
+			cursor: pointer;
+			transition: color 0.2s;
+			margin: 0 3px;
+		}
+
+		.star-rating input[type="radio"]:checked ~ label,
+		.star-rating label:hover,
+		.star-rating label:hover ~ label {
+			color: #f5b301;
+		}
+
+		.feedback-heading {
+			text-align: center;
+			font-weight: bold;
+			margin-bottom: 5px;
+			font-size: 18px;
+		}
+	</style>
+</head>
+
+<body>
+	{% include 'userheader.html' %}
+
+	<div class="w3l-breadcrumbs">
+		<nav id="breadcrumbs" class="breadcrumbs">
+			<div class="container page-wrapper"></div>
+		</nav>
+	</div>
+
+	<div class="w3l-ab-grids py-5">
+		<div class="container py-lg-4">
+			<h2 class="hny-title mb-4" style="text-align:center;">🎟️ My Bookings</h2>
+
+			{% if booking_data %}
+				{% for data in booking_data %}
+					<div class="booking-card">
+						<div class="row ab-grids-sec align-items-center">
+
+							<!-- Movie Poster + Feedback -->
+							<div class="col-lg-6 ab-right">
+								{% if data.movie %}
+									<img class="img-fluid rounded shadow" src="{{ data.movie.movie_image.url }}" alt="{{ data.movie.name }}">
+									<div class="feedback-heading">Rate Now</div>
+
+									<div class="star-rating" data-movie="{{ data.movie.id }}" data-booking="{{ data.booking.id }}">
+										{% for i in "54321" %}
+											<input type="radio"
+												   id="star{{ i }}-{{ data.booking.id }}"
+												   name="rating-{{ data.booking.id }}"
+												   value="{{ i }}"
+												   {% if data.feedback and data.feedback.rating|stringformat:"s" == i %}checked{% endif %}
+												   {% if data.feedback %}disabled{% endif %}>
+											<label for="star{{ i }}-{{ data.booking.id }}"
+												   {% if data.feedback %}style="pointer-events:none;"{% endif %}>★</label>
+										{% endfor %}
+									</div>
+								{% endif %}
+							</div>
+
+							<!-- Booking Info -->
+							<div class="col-lg-6 ab-left pl-lg-4 mt-lg-0 mt-5">
+								{% if data.movie %}
+									<h2 class="hny-title mb-3">{{ data.movie.name }}</h2>
+									<p><b>Language:</b> {{ data.movie.language }}</p>
+								{% endif %}
+
+								<p><b>Booking ID:</b> {{ data.booking.id }}</p>
+								<p><b>Show Date:</b> {{ data.booking.show_date }}</p>
+								<p><b>Status:</b> {{ data.booking.status }}</p>
+								<p><b>Total Amount:</b> ₹{{ data.booking.total_amount }}</p>
+								<p><b>Seats:</b>
+									{% for item in data.booking_items %}
+										{{ item.seat_no }}{% if not forloop.last %}, {% endif %}
+									{% endfor %}
+								</p>
+
+								<div class="ready-more mt-4">
+									<a href="{% url 'download_ticket' data.booking.id %}" class="btn read-button" download>
+										Download Ticket <span class="fa fa-download ml-2"></span>
+									</a>
+								</div>
+							</div>
+
+						</div>
+					</div>
+				{% endfor %}
+			{% else %}
+				<p style="text-align:center; font-size:18px; color:gray;">You have no bookings yet.</p>
+			{% endif %}
+		</div>
+	</div>
+
+	{% include 'userfooter.html' %}
+
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<script>
+	$(document).ready(function(){
+		$('.star-rating input[type=radio]').on('change', function(){
+			let parent = $(this).closest('.star-rating');
+			let rating = $(this).val();
+			let movie_id = parent.data('movie');
+			let booking_id = parent.data('booking');
+			let user_id = '{{ request.session.userid }}';
+
+			$.ajax({
+				url: "{% url 'submit_feedback' %}",
+				type: "POST",
+				data: {
+					'user_id': user_id,
+					'movie_id': movie_id,
+					'booking_id': booking_id,
+					'rating': rating,
+					'csrfmiddlewaretoken': '{{ csrf_token }}'
+				},
+				success: function(response){
+					if(response.status === "success"){
+						parent.find('input, label').attr('disabled', true);
+						parent.find('label').css('pointer-events','none');
+						
+					} else {
+						alert(response.message);
+					}
+				},
+				error: function(){
+					
+				}
+			});
+		});
+	});
+	</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OTP</title>
+    <link rel="stylesheet" href="{% static 'css/style-starter.css' %}">
+    <link rel="stylesheet" href="{% static 'css/sign-in.css' %}">
+    <style>
+        #timer {
+            font-weight: bold;
+            color: #ff4d4f;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        #verifyBtn {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            background: #ff4d4f;
+            color: #fff;
+        }
+
+        #verifyBtn:hover {
+            background: #ff4d4f;
+        }
+
+        #verifyBtn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        input[disabled] {
+            background-color: #f0f0f0;
+        }
+    </style>
+</head>
+
+<body>
+    {% include 'userheader.html' %}
+
+    <div class="container_signup_signin">
+
+        <div class="form-container sign-in-container">
+            <!-- OTP Verification Form -->
+            <form method="POST" action="{% url 'verify_otp' %}" style="color: var(--theme-title);">
+                {% csrf_token %}
+                <h1>OTP Verification</h1>
+
+                {% if msg %}
+                    <p style="color:red; font-weight:bold; margin-top:10px;">{{ msg }}</p>
+                {% endif %}
+
+                <input type="text" name="otp" placeholder="Enter OTP" id="otpInput" required />
+
+                <!-- Timer -->
+                <p id="timer">OTP expires in 60s</p>
+
+                <button type="submit" id="verifyBtn">Verify</button>
+            </form>
+        </div>
+
+        <div class="overlay-container">
+            <div class="overlay">
+                <div class="overlay-panel overlay-right">
+                    <h1>Verify OTP</h1>
+                    <p>Enter Mobile number and OTP</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            let timeLeft = 60; // countdown in seconds
+            const timerDisplay = document.getElementById("timer");
+            const verifyBtn = document.getElementById("verifyBtn");
+            const otpInput = document.getElementById("otpInput");
+
+            timerDisplay.textContent = "OTP expires in " + timeLeft + "s";
+
+            const interval = setInterval(function () {
+                timeLeft--;
+                if (timeLeft <= 0) {
+                    clearInterval(interval);
+                    timerDisplay.textContent = "⏳ OTP expired!";
+                   
+                } else {
+                    timerDisplay.textContent = "OTP expires in " + timeLeft + "s";
+                }
+            }, 1000);
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,67 @@
+{%load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Signin</title>
+	<link rel="stylesheet" type="text/css" href="{% static 'css/as-alert-message.min.css' %}">
+	<link rel="stylesheet" type="text/css"
+		href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.14.0/css/all.min.css">
+	<link rel="stylesheet" type="text/css" href="{% static 'css/style-starter.css' %}">
+	<link rel="stylesheet" type="text/css" href="{% static 'css/sign-in.css' %}">
+</head>
+
+<body>
+	{%include 'userheader.html' %}
+	<div class="container_signup_signin" id="container_signup_signin">
+		
+		<div class="form-container sign-in-container">
+			<form  style="color: var(--theme-title);" method="POST"
+				>
+			 {% csrf_token %}
+				<h1>Login</h1>
+				<span style="color: red;">{%if msg%}{{msg}}{%endif%}</span>
+				
+				<input name="mobile" type="tel"value="{{ mobile|default:'' }}" placeholder="Mobile" pattern="[0-9]{10}"  required/>
+				<input name="password" type="password"value="{{ request.POST.password }}" placeholder="Password"  required/>
+				<span>{%if user%}{{user.user_mobile}}{{user.user_password}}{%endif%}</span>
+				
+    <div style="text-align: right; width: 100%; margin-top: 5px;margin-bottom: 15px;">
+        <a href="{%url 'forgot_password'%}" style="font-size: 14px; color: red; text-decoration: none;">
+            Forgot Password?
+        </a>
+    </div>
+				<button>Login</button>
+			</form>
+		</div>
+		<div class="overlay-container">
+			<div class="overlay">
+				
+				<div class="overlay-panel overlay-right">
+					<h1>Hello, Friend!</h1>
+					<p>Register and book your tickets now!!!</p>
+					<a href="{% url 'register' %}"><button class="ghost" id="">Register</button></a>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script type="text/javascript" src="{% static 'js/as-alert-message.min.js' %}"></script>
+	<script src="{% static 'js/jquery-3.3.1.min.js' %}"></script>
+	<!--/theme-change-->
+	<script src="{% static 'js/theme-change.js' %}"></script>
+	<!-- disable body scroll which navbar is in active -->
+	
+	<!-- disable body scroll which navbar is in active -->
+	<!--/MENU-JS-->
+	
+	<script src="{% static 'js/bootstrap.min.js' %}"></script>
+
+	<script type="text/javascript" src="{% static 'js/sign-in.js' %}"></script>
+
+</body>
+
+</html>

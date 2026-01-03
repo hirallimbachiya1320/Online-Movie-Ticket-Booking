@@ -1,0 +1,128 @@
+{% load static %}
+<!doctype html>
+<html lang="zxx">
+<head>
+<meta charset="utf-8">
+<title>Select Show Time</title>
+<link rel="stylesheet" href="{% static 'css/style-starter.css' %}">
+<link rel="stylesheet" href="{% static 'css/ticket-booking.css' %}">
+<style>
+  .header-title { font-weight: 700; font-size: 1.5rem; margin-bottom: 20px; }
+  .date-buttons { display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+  .screen-time {
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--pink);
+    color: var(--pink);
+    background: #fff;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+  .screen-time.active,
+  .screen-time:hover {
+    background: var(--pink);
+    color: #fff;
+  }
+  .screen-name { font-weight: 600; margin-top: 20px; }
+  .time-btn { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; }
+  .screen-time-slot {
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--pink);
+    color: var(--pink);
+    background: #fff;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .screen-time-slot.active,
+  .screen-time-slot:hover {
+    background: var(--pink);
+    color: #fff;
+  }
+  .btn-next {
+    display: inline-block;
+    padding: 10px 25px;
+    border-radius: 25px;
+    color: #fff;
+    background: var(--pink);
+    font-weight: 600;
+    margin-top: 20px;
+    border: none;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+{% include 'userheader.html' %}
+<br><br>
+
+<section class="w3l-grids">
+<div class="container py-5">
+
+  <div class="header-title">Select Date and Time</div>
+
+  <!-- ✅ Date Buttons -->
+  <div class="date-buttons">
+    <a class="screen-time {% if selected_date == today_date|stringformat:'Y-m-d' %}active{% endif %}"
+       href="?date={{ today_date|date:'Y-m-d' }}">{{ today_date }}</a>
+
+    <a class="screen-time {% if selected_date == next_date|stringformat:'Y-m-d' %}active{% endif %}"
+       href="?date={{ next_date|date:'Y-m-d' }}">{{ next_date }}</a>
+
+    <a class="screen-time {% if selected_date == day_after_date|stringformat:'Y-m-d' %}active{% endif %}"
+       href="?date={{ day_after_date|date:'Y-m-d' }}">{{ day_after_date }}</a>
+  </div>
+
+  {% if selected_date %}
+    <h4>Available Shows on {{ selected_date }}</h4>
+
+    {% if screen_slots %}
+      {% regroup screen_slots by s_name as screen_list %}
+      {% for screen in screen_list %}
+        <div class="screen-name">{{ screen.grouper }}</div>
+        <div class="time-btn">
+          {% for slot in screen.list %}
+            <!-- ✅ Pass screen name & times as data attributes -->
+            <span class="screen-time-slot"
+                  data-screen="{{ screen.grouper }}"
+                  data-slot="{{ slot.show_id__start_time|time:'H:i' }} - {{ slot.show_id__end_time|time:'H:i' }}">
+              {{ slot.show_id__start_time|time:"h:i A" }} - {{ slot.show_id__end_time|time:"h:i A" }}
+            </span>
+          {% endfor %}
+        </div>
+      {% endfor %}
+
+    
+      <form method="post" action="{% url 'seat_selection' %}">
+        {% csrf_token %}
+        <input type="hidden" name="selected_date" value="{{ selected_date }}">
+        <input type="hidden" name="selected_screen" value="{{selected_screen}}" id="selected_screen">
+        <input type="hidden" name="selected_slot" id="selected_slot" value="{{selected_slot}}">
+        <input type="hidden" name="selected_movie" value="{{movie.name}}">
+        <button type="submit" class="btn-next">Next</button>
+      </form>
+    {% else %}
+      <p>No shows available for this date.</p>
+    {% endif %}
+  {% else %}
+    <p>Select a date to view available screens and time slots.</p>
+  {% endif %}
+
+</div>
+</section>
+
+<script>
+/* ✅ JS to capture selected screen & slot */
+document.querySelectorAll('.screen-time-slot').forEach(btn => {
+    btn.addEventListener('click', function () {
+        document.querySelectorAll('.screen-time-slot').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        document.getElementById('selected_screen').value = this.dataset.screen;
+        document.getElementById('selected_slot').value   = this.dataset.slot;
+    });
+});
+</script>
+
+{% include 'userfooter.html' %}
+</body>
+</html>

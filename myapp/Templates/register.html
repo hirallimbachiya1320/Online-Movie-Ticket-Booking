@@ -1,0 +1,66 @@
+{%load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Signin</title>
+	<link rel="stylesheet" type="text/css" href="{% static 'css/as-alert-message.min.css' %}">
+	<link rel="stylesheet" type="text/css"
+		href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.14.0/css/all.min.css">
+	<link rel="stylesheet" type="text/css" href="{% static 'css/style-starter.css' %}">
+	<link rel="stylesheet" type="text/css" href="{% static 'css/sign-in.css' %}">
+</head>
+
+<body>
+	{%include 'userheader.html'%}
+
+	<div class="container_signup_signin" id="container_signup_signin">
+		
+		<div class="form-container sign-in-container">
+			<form style="color: var(--theme-title);" method="POST"
+				>
+				 {% csrf_token %}
+				<h1>Register</h1>
+				
+				<input name="name" type="text" placeholder="Name"  value="{{ request.POST.name }}" required/>
+				<span style="color: red;">{%if msg_name%}{{msg_name}}{%endif%}</span>
+				<input name="mobile" type="tel"value="{{ request.POST.mobile }}" pattern="[0-9]{10}"  placeholder="Mobile" required />
+				<span style="color: red;">{%if msg_mobile%}{{msg_mobile}}{%endif%}</span>
+				<input name="password" type="password" value="{{ request.POST.password }}" placeholder="Password" required/>
+				<span style="color: red;">{%if msg_password%}{{msg_password}}{%endif%}</span>
+				<input name="cpassword" type="password" value="{{ request.POST.cpassword }}" placeholder="Confirm Password" required/>
+				<span style="color: red;">{%if msg_compare%}{{msg_compare}}{%endif%}</span>
+				<button>Sign In</button>
+			</form>
+		</div>
+		<div class="overlay-container">
+			<div class="overlay">
+				
+				<div class="overlay-panel overlay-right">
+					<h1>Welcome Back!</h1>
+					<p>To keep connected with us please login with your login details</p>
+					<a href="{% url 'login' %}"><button class="ghost">Login</button></a>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script type="text/javascript" src="{% static 'js/as-alert-message.min.js' %}"></script>
+	<script src="{% static 'js/jquery-3.3.1.min.js' %}"></script>
+	<!--/theme-change-->
+	<script src="{% static 'js/theme-change.js' %}"></script>
+	<!-- disable body scroll which navbar is in active -->
+	
+	<!-- disable body scroll which navbar is in active -->
+	<!--/MENU-JS-->
+	
+	<script src="{% static 'js/bootstrap.min.js' %}"></script>
+
+	<script type="text/javascript" src="{% static 'js/sign-in.js' %}"></script>
+
+</body>
+
+</html>

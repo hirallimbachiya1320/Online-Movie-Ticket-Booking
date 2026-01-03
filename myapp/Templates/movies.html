@@ -1,0 +1,267 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Movies | MyShowz</title>
+  <link rel="stylesheet" href="{% static 'css/style-starter.css' %}">
+  <link href="//fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --pink: #ff4c8b;
+      --text-dark: #222;
+      --border: #e5e5e5;
+      --white: #fff;
+    }
+
+    body {
+      background: var(--white);
+      font-family: 'Open Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    .movies-page {
+      display: flex;
+      gap: 40px;
+      padding: 60px 80px;
+      flex-wrap: wrap;
+    }
+
+    .filter-box {
+      flex: 0 0 260px;
+      background: #fff;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+      height: fit-content;
+    }
+
+    .filter-box h4 {
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: var(--text-dark);
+    }
+
+    .filter-section {
+      margin-bottom: 25px;
+    }
+
+    .filter-section h5 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--text-dark);
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip input {
+      display: none;
+    }
+
+    .chip label {
+      display: inline-block;
+      padding: 7px 15px;
+      border-radius: 20px;
+      border: 1px solid var(--pink);
+      background: #fff;
+      font-size: 13px;
+      color: var(--pink);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip input:checked+label {
+      background: var(--pink);
+      color: #fff;
+    }
+
+    .browse-btn {
+      width: 100%;
+      text-align: center;
+      border: 1px solid var(--pink);
+      color: var(--pink);
+      border-radius: 25px;
+      padding: 10px 0;
+      font-weight: 600;
+      background: #fff;
+      transition: 0.3s;
+      cursor: pointer;
+    }
+
+    .browse-btn:hover {
+      background: var(--pink);
+      color: #fff;
+    }
+
+    select.select-chip {
+      display: inline-block;
+      width: 100%;
+      border-radius: 20px;
+      border: 1px solid var(--pink);
+      background: #fff;
+      padding: 7px 15px;
+      font-size: 13px;
+      color: var(--pink);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+    }
+
+    select.select-chip option {
+      color: var(--text-dark);
+    }
+
+    select.select-chip:focus {
+      outline: none;
+      border-color: var(--pink);
+      box-shadow: 0 0 5px rgba(255, 76, 139, 0.5);
+    }
+
+    .movie-area {
+      flex: 1;
+      min-width: 300px;
+    }
+
+    .movie-area h3 {
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 20px;
+    }
+
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 25px;
+    }
+
+    .movie-card {
+      background: #fff;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07);
+      transition: all 0.3s ease;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .movie-card img {
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+    }
+
+    .movie-info {
+      padding: 12px 15px;
+      text-align: center;
+    }
+
+    .movie-info h5 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin: 5px 0;
+    }
+
+    @media (max-width: 992px) {
+      .movies-page {
+        padding: 30px;
+        flex-direction: column;
+      }
+
+      .filter-box {
+        width: 100%;
+        order: 2;
+      }
+
+      .movie-area {
+        order: 1;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .movies-page {
+        padding: 20px;
+      }
+
+      .movie-card img {
+        height: 240px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  {% include 'userheader.html' %}
+  <br><br>
+
+  <section class="movies-page">
+    <!-- Sidebar Filters -->
+    <div class="filter-box">
+      <h4>Filters</h4>
+
+      <form method="post" action="{% url 'movies' %}">
+        {% csrf_token %}
+
+        <!-- Movie Type -->
+        <div class="filter-section">
+          <h5>Movie Type</h5>
+          <select name="type" class="select-chip">
+            <option value="">-- Select Type --</option>
+            <option value="recent" {% if selected_type == 'recent' %}selected{% endif %}>Recent Movies</option>
+            <option value="upcoming" {% if selected_type == 'upcoming' %}selected{% endif %}>Upcoming Movies</option>
+          </select>
+        </div>
+
+        <!-- Language -->
+        <div class="filter-section">
+          <h5>Languages</h5>
+          <div class="chip-list">
+            {% for lang in languages %}
+            <div class="chip">
+              <input type="checkbox" id="{{ lang|lower }}" name="language" value="{{ lang }}"
+                {% if lang in selected_languages %}checked{% endif %}>
+              <label for="{{ lang|lower }}">{{ lang }}</label>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <button type="submit" class="browse-btn">Apply Filter</button>
+      </form>
+    </div>
+
+    <!-- Movie List -->
+    <div class="movie-area">
+      <h3>All Movies</h3>
+      <div class="movie-grid">
+        {% for movie in movies %}
+        <div class="movie-card">
+          <img src="{{ movie.movie_image.url }}" alt="{{ movie.name }}">
+          <div class="movie-info">
+            <h5>{{ movie.name }}</h5>
+            <p>{{ movie.language }} | {{ movie.release_date }}</p>
+          </div>
+        </div>
+        {% empty %}
+        <p>No movies available.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {%include 'userfooter.html' %}
+</body>
+</html>

@@ -1,0 +1,105 @@
+{% load static %}
+<!doctype html>
+<html lang="zxx">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<title>{{ movie.name }} - Details</title>
+
+	<link rel="stylesheet" type="text/css" href="{% static '/css/swiper.min.css' %}">
+	<link rel="stylesheet" type="text/css" href="{% static '/css/style-starter.css' %}">
+
+	<style>
+		.ab-left p {
+			margin-bottom: 12px;
+			font-size: 16px;
+			line-height: 1.6;
+		}
+		.ready-more .btn {
+			margin-right: 10px;
+		}
+
+		.star-rating {
+			font-size: 20px;
+			margin-top: 5px;
+		}
+
+		.star {
+			color: lightgray;  /* empty stars */
+			display: inline-block;
+		}
+
+		.star.filled {
+			color: #e83e8c;    /* filled stars */
+			display: inline-block;
+		}
+	</style>
+</head>
+<body>
+	{% include 'userheader.html' %}
+
+	<div class="w3l-breadcrumbs">
+		<nav id="breadcrumbs" class="breadcrumbs">
+			<div class="container page-wrapper"></div>
+		</nav>
+	</div>
+
+	{% if msg %}
+	<div style="display: flex; justify-content: center; align-items: center; margin: 20px 0;">
+		<p style="color: red; font-weight: bold; font-size: 18px;">{{ msg }}</p>
+	</div>
+	{% endif %}
+
+	<div class="w3l-ab-grids py-5">
+		<div class="container py-lg-4">
+			<div class="row ab-grids-sec align-items-center">
+				
+				<!-- Movie Poster -->
+				<div class="col-lg-6 ab-right">
+					<img class="img-fluid rounded shadow" src="{{ movie.movie_image.url }}" alt="{{ movie.name }}">
+				</div>
+
+				<!-- Movie Info -->
+				<div class="col-lg-6 ab-left pl-lg-4 mt-lg-0 mt-5">
+					<h2 class="hny-title mb-4">{{ movie.name }}</h2>
+
+					<p><b>Production:</b> {{ movie.production }}</p>
+					<p><b>Actor:</b> {{ movie.actor }}</p>
+					<p><b>Actress:</b> {{ movie.actress }}</p>
+					<p><b>Language:</b> {{ movie.language }}</p>
+					<p><b>Release Date:</b> {{ movie.release_date }}</p>
+					<p class="mt-3"><b>Description:</b> {{ movie.description }}</p>
+
+					<!-- Average Rating with proper stars -->
+					{% if avg_rating %}
+					<p class="star-rating">
+						{% for i in full_stars %}
+							<span class="star filled">&#9733;</span>
+						{% endfor %}
+						{% for i in empty_stars %}
+							<span class="star">&#9733;</span>
+						{% endfor %}
+						({{ avg_rating }} / 5)
+					</p>
+					{% endif %}
+
+					<!-- Action Buttons -->
+					<div class="ready-more mt-4">
+						<a href="{{ movie.trailer }}" target="_blank" class="btn read-button">
+							Watch Trailer <span class="fa fa-play ml-2"></span>
+						</a>
+						{% if not msg %}
+						<a href="{% url 'select_details' movie.id %}" class="btn read-button">
+							Book Ticket
+						</a>
+						{% endif %}
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	{% include 'userfooter.html' %}
+</body>
+</html>

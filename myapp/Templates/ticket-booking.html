@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ticket Booking - Step 1</title>
+  <link rel="stylesheet" type="text/css" href="assets/css/style-starter.css">
+  <link rel="stylesheet" href="https://npmcdn.com/flickity@2/dist/flickity.css">
+</head>
+
+<body>
+  <div class="container" id="progress-container-id">
+    <div class="row">
+      <div class="col">
+        <div class="px-0 pt-4 pb-0 mt-3 mb-3">
+          <form id="form">
+            <!-- Progress bar -->
+            <ul id="progressbar" class="progressbar-class">
+              <li class="active" id="step1">Show timing selection</li>
+              <li id="step2" class="not_active">Seat Selection</li>
+              <li id="step3" class="not_active">Payment</li>
+              <li id="step4" class="not_active">E-Ticket</li>
+            </ul>
+            <br>
+
+            <!-- Step 1: Show time selection -->
+            <fieldset>
+              <div id="screen-select-div">
+                <h2>Select Show Time</h2>
+
+                <!-- Carousel with only one date -->
+                <div class="carousel carousel-nav" data-flickity='{"contain": true, "pageDots": false }'>
+                  <div class="carousel-cell selected" id="1" onclick="selectDate(1)">
+                    <div class="date-numeric">13</div>
+                    <div class="date-day">Today</div>
+                  </div>
+                </div>
+
+                <!-- Screen and times -->
+                <ul class="time-ul">
+                  <li class="time-li">
+                    <div class="screens">Screen 1</div>
+                    <div class="time-btn">
+                      <button class="screen-time" type="button" onclick="selectTime()">1:05 PM</button>
+                      <button class="screen-time" type="button" onclick="selectTime()">4:00 PM</button>
+                      <button class="screen-time" type="button" onclick="selectTime()">9:00 PM</button>
+                    </div>
+                  </li>
+                </ul>
+
+                <!-- Continue button -->
+                <input id="screen-next-btn" type="button" name="next-step" class="next-step" value="Continue Booking" disabled />
+              </div>
+            </fieldset>
+
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://npmcdn.com/flickity@2/dist/flickity.pkgd.js"></script>
+  <script>
+    let prevId = "1";
+
+    function selectDate(id) {
+      document.getElementById(prevId).classList.remove('selected');
+      document.getElementById(id).classList.add('selected');
+      prevId = id;
+    }
+
+    function selectTime() {
+      document.getElementById("screen-next-btn").disabled = false;
+    }
+
+    window.onload = function () {
+      document.getElementById("screen-next-btn").disabled = true;
+    }
+  </script>
+</body>
+
+</html>

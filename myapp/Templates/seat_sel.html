@@ -1,0 +1,198 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seat Booking</title>
+<link rel="stylesheet" href="{% static 'css/style-starter.css' %}">
+<style>
+body { margin:0; font-family:Arial,sans-serif; background:#fff; color:#333; }
+.container { display:flex; padding:20px; gap:20px; }
+.seat-area { flex:2; }
+.page-title { font-size:24px; margin-bottom:10px; }
+.screen { background:#e91e63; color:#fff; text-align:center; padding:8px; border-radius:4px; margin-bottom:30px; font-weight:bold; }
+.seat-section { margin-bottom:40px; }
+.seat-type-title { font-size:20px; font-weight:bold; color:#444; margin-bottom:15px; text-align:center; border-bottom:2px solid #ccc; padding-bottom:5px; }
+.rows { display:flex; flex-direction:column; gap:20px; }
+.row { display:flex; justify-content:center; gap:10px; }
+.seat { width:35px; height:35px; border:none; border-radius:4px; background:#9e9e9e; cursor:pointer; color:#fff; font-size:14px; }
+.seat.sold { background:#d32f2f; cursor:not-allowed; }
+.seat.selected { background:#388e3c; }
+.summary { flex:1; border-left:1px solid #ccc; padding-left:20px; }
+.summary ul { list-style:none; padding:0; margin:0 0 20px 0; }
+.summary li { margin-bottom:10px; font-size:16px; }
+.label { color:#e91e63; font-weight:bold; }
+.legend div { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.legend .seat { width:20px; height:20px; border-radius:3px; }
+.btn-confirm { margin-top:10px; padding:10px 25px; background:#e91e63; color:#fff; border:none; border-radius:25px; cursor:pointer; font-weight:600; }
+.form-error { display:none; background:#f8d7da; color:#842029; border:1px solid #f5c2c7; padding:10px; margin-bottom:10px; border-radius:5px; font-weight:500; text-align:center; }
+</style>
+</head>
+<body>
+
+{% include 'userheader.html' %}
+<br><br><br><br>
+
+<div class="container">
+    <div class="seat-area">
+        <h2 class="page-title">Seat Booking</h2>
+        <div class="screen">SCREEN</div>
+
+        {% if all_columns %}
+            {% for stype, columns in all_columns.items %}
+                <div class="seat-section">
+                    <div class="seat-type-title">
+                        {% if stype == "Front" %}Front Section - ₹{{ prices.Front }}
+                        {% elif stype == "Middle" %}Middle Section - ₹{{ prices.Middle }}
+                        {% elif stype == "Balcony" %}Balcony Section - ₹{{ prices.Balcony }}
+                        {% endif %}
+                    </div>
+
+                    <div class="rows">
+                        {% for column in columns %}
+                            <div class="row">
+                                {% for seat in column %}
+                                   <button type="button" class="seat {% if seat.is_sold %}sold{% endif %}"
+        data-seat="{{ seat.seat_no }}"
+        data-type="{{ stype }}"
+        data-price="{% if stype == 'Front' %}{{ prices.Front }}{% elif stype == 'Middle' %}{{ prices.Middle }}{% else %}{{ prices.Balcony }}{% endif %}"
+        {% if seat.is_sold %}disabled{% endif %}>
+  {{ seat.seat_no }}
+</button>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No seats found for this screen.</p>
+        {% endif %}
+    </div>
+
+    <div class="summary">
+        <form method="post" id="bookingForm" action="{% url 'confirm_booking' %}">
+            {% csrf_token %}
+            <div id="seatError" class="form-error">Please select at least one seat before confirming.</div>
+
+            <ul>
+                <li><span class="label">Movie</span>: {{ selected_movie }}</li>
+                <li><span class="label">Date</span>: {{ selected_date }}</li>
+                <li><span class="label">Time Slot</span>: {{ selected_slot }}</li>
+                <li><span class="label">Screen</span>: <strong>{{ selected_screen }}</strong></li>
+                <li><span class="label">Selected Seats</span>: <span id="selectedSeats">None</span></li>
+                <li><span class="label">Total Price</span>: <span id="totalPrice">₹0</span></li>
+            </ul>
+
+            <input type="hidden" name="selected_seats" id="inputSeats">
+            <input type="hidden" name="seat_types" id="inputSeatTypes">
+            <input type="hidden" name="seat_prices" id="inputSeatPrices">
+            <input type="hidden" name="selected_movie" value="{{ selected_movie }}">
+            <input type="hidden" name="selected_date" value="{{ selected_date }}">
+            <input type="hidden" name="selected_slot" value="{{ selected_slot }}">
+            <input type="hidden" name="selected_screen" value="{{ selected_screen }}">
+            <button type="submit" class="btn-confirm">Confirm Booking & Pay</button>
+        </form>
+
+        <hr>
+        <div class="legend">
+            <div><span class="seat"></span>Available</div>
+            <div><span class="seat sold"></span>Sold</div>
+            <div><span class="seat selected"></span>Selected</div>
+        </div>
+    </div>
+</div>
+
+<!-- Razorpay script -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+const seats = document.querySelectorAll('.seat');
+const selectedSeatsSpan = document.getElementById('selectedSeats');
+const totalPriceSpan = document.getElementById('totalPrice');
+const inputSeats = document.getElementById('inputSeats');
+const inputTypes = document.getElementById('inputSeatTypes');
+const inputPrices = document.getElementById('inputSeatPrices');
+
+let selectedSeats = [];
+let selectedTypes = [];
+let selectedPrices = [];
+
+// Seat selection logic
+seats.forEach(seat => {
+    seat.addEventListener('click', () => {
+        if(seat.classList.contains('sold')) return;
+        const seatNo = seat.dataset.seat;
+        const stype = seat.dataset.type;
+        const price = parseInt(seat.dataset.price);
+
+        if(seat.classList.contains('selected')){
+            seat.classList.remove('selected');
+            const index = selectedSeats.indexOf(seatNo);
+            selectedSeats.splice(index,1);
+            selectedTypes.splice(index,1);
+            selectedPrices.splice(index,1);
+        } else {
+            seat.classList.add('selected');
+            selectedSeats.push(seatNo);
+            selectedTypes.push(stype);
+            selectedPrices.push(price);
+        }
+
+        selectedSeatsSpan.textContent = selectedSeats.length ? selectedSeats.join(', ') : 'None';
+        totalPriceSpan.textContent = '₹' + selectedPrices.reduce((a,b)=>a+b,0);
+
+        inputSeats.value = selectedSeats.join(',');
+        inputTypes.value = selectedTypes.join(',');
+        inputPrices.value = selectedPrices.join(',');
+    });
+});
+
+// Razorpay payment integration
+const bookingForm = document.getElementById('bookingForm');
+bookingForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    if(selectedSeats.length === 0){
+        document.getElementById('seatError').style.display = 'block';
+        return;
+    }
+    document.getElementById('seatError').style.display = 'none';
+
+    const totalAmount = selectedPrices.reduce((a,b)=>a+b,0) * 100; // in paise
+
+    fetch("{% url 'create_order' %}", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": "{{ csrf_token }}",
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ total_price: totalAmount/100 })
+    })
+    .then(res => res.json())
+    .then(order => {
+        const options = {
+            "key": "{{ RAZORPAY_KEY_ID }}",
+            "amount": order.amount,
+            "currency": "INR",
+            "name": "{{ selected_movie }}",
+            "description": "Seat Booking",
+            "order_id": order.id,
+            "handler": function(response){
+                // add razorpay_payment_id to form
+                const hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = 'razorpay_payment_id';
+                hiddenInput.value = response.razorpay_payment_id;
+                bookingForm.appendChild(hiddenInput);
+                bookingForm.submit();
+            },
+            "theme": { "color": "#e91e63" }
+        };
+        const rzp = new Razorpay(options);
+        rzp.open();
+    })
+    .catch(err => alert("Payment initiation failed: " + err));
+});
+</script>
+</body>
+</html>

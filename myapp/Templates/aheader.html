@@ -1,0 +1,68 @@
+{% load static %}
+<!-- Sidebar Start -->
+        <div class="sidebar pe-4 pb-3">
+            <nav class="navbar bg-light navbar-light">
+                <a href="{% url 'aindex' %}" class="navbar-brand mx-4 mb-3">
+                    <h3 class="text-primary">My Showz</h3>
+                </a>
+               
+                <div class="navbar-nav w-100">
+                    <a href="{% url 'aindex' %}" class="nav-item nav-link active"><i class="fa fa-tachometer-alt me-2"></i>Dashboard</a>
+                  
+                    <a href="{% url 'auser' %}" class="nav-item nav-link"><i class="fa fa fa-user me-2"></i>Users</a>
+                    <a href="{% url 'showmovie' %}" class="nav-item nav-link"><i class="fa fa-tv me-2"></i>Movies</a>
+                    <a href="{%url 'showscreen' %}" class="nav-item nav-link"><i class="fa fa-table me-2"></i>Screens</a>
+                    <a href="{% url 'showtime' %}" class="nav-item nav-link"><i class="fa fas fa-clock me-2"></i>Time Slots</a>
+                    <a href="{% url 'booking_list' %}" class="nav-item nav-link"><i class="fa fas fa-clock me-2"></i>Bookings</a>
+                    <a href="{% url 'feedback_details' %}" class="nav-item nav-link"><i class="fa fas fa-comment me-2"></i>Reviews</a>
+                    
+                    
+                </div>
+            </nav>
+        </div>
+        <!-- Sidebar End -->
+
+         <!-- Content Start -->
+        <div class="content">
+            <!-- Navbar Start -->
+            <nav class="navbar navbar-expand bg-light navbar-light sticky-top px-4 py-0">
+                <a href="index.html" class="navbar-brand d-flex d-lg-none me-4">
+                    <h2 class="text-primary mb-0"><i class="fa fa-hashtag"></i></h2>
+                </a>
+                <a href="#" class="sidebar-toggler flex-shrink-0">
+                    <i class="fa fa-bars"></i>
+                </a>
+               
+                <div class="navbar-nav align-items-center ms-auto">
+                   
+                   
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                           
+                            <span class="d-none d-lg-inline-flex">Welcome Admin</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-light border-0 rounded-0 rounded-bottom m-0">
+                            
+                            <a href="{% url 'admin_logout' %}" class="dropdown-item">Log Out</a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            <!-- Navbar End -->
+
+
+            <!-- Sale & Revenue Start -->
+           
+            <!-- Recent Sales End -->
+
+
+            <!-- Widgets Start -->
+         
+            <!-- Widgets End -->
+
+
+            <!-- Footer Start -->
+           
+            <!-- Footer End -->
+      
+        <!-- Content End -->

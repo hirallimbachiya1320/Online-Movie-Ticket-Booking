@@ -1,0 +1,94 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Booking List</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Favicon -->
+<link href="{% static 'Admin/img/favicon.ico' %}" rel="icon">
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Bootstrap & Icons -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+<link href="{% static 'Admin/css/bootstrap.min.css' %}" rel="stylesheet">
+<link href="{% static 'Admin/css/style.css' %}" rel="stylesheet">
+
+</head>
+<body>
+    {% include 'aheader.html' %}
+
+    <br><br> 
+      &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;<a class="btn btn-sm btn-primary" href="{% url 'download_language_report' %}">Collection Report Movie Language wise</a>
+      &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;<a class="btn btn-sm btn-primary" href="{% url 'download_movie_collection_report' %}">Collection Report Movie  wise</a>
+    <div class="container-fluid pt-4 px-4">
+        <div class="bg-light text-center rounded p-4">
+            <h6 class="mb-4">Bookings</h6>
+            <div class="table-responsive">
+                <table class="table text-start align-middle table-bordered table-hover mb-0">
+                    <thead>
+                        <tr class="text-dark">
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Movie</th>
+                            <th>Date</th>
+                            <th>Total Amount</th>
+                            <th>Status</th>
+                            <th>Seats</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td>{{ booking.id }}</td>
+                            <td>{{ booking.user.user_name }}</td>
+                            <td>
+                                {% if booking.items_list %}
+                                    {{ booking.items_list.0.set_price.m_id.name }}
+                                {% endif %}
+                            </td>
+                            <td>{{ booking.show_date }}</td>
+                            <td>₹{{ booking.total_amount }}</td>
+                            <td>{{ booking.status }}</td>
+                            <td>
+                                <table class="table table-sm table-bordered mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Seat No</th>
+                                            <th>Seat Type</th>
+                                            <th>Price</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in booking.items_list %}
+                                        <tr>
+                                            <td>{{ item.seat_no }}</td>
+                                            <td>{{ item.set_price.s_id.s_name }}</td>
+                                            <td>₹{{ item.price }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7">No bookings found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'Admin/js/main.js' %}"></script>
+</body>
+</html>

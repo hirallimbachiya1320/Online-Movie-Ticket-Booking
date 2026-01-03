@@ -1,0 +1,198 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Us</title>
+
+<!-- Styles -->
+<link rel="stylesheet" type="text/css" href="{% static 'css/style-starter.css' %}">
+
+<style>
+    body {
+        background-color: #fff;
+    }
+
+    /* Contact section wrapper */
+    .contact-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 50px;
+        margin: 50px 0;
+    }
+
+    /* Contact form container */
+    .contact-container {
+        width: 90%;
+        max-width: 700px;
+        background: #f9f9f9;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0px 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .contact-container h4 {
+        color: #e83e8c;
+        font-weight: 600;
+    }
+
+    .contact-container h3 {
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+
+    .contact-container p {
+        color: #666;
+        margin-bottom: 20px;
+    }
+
+    .contact-container input,
+    .contact-container textarea {
+        width: 100%;
+        padding: 10px 15px;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 1rem;
+    }
+
+    .contact-container input:focus,
+    .contact-container textarea:focus {
+        outline: none;
+        border-color: #e83e8c;
+    }
+
+    .submitbtn {
+        display: block;
+        margin: 20px auto 0 auto;
+        background-color: #e83e8c;
+        color: white;
+        border: none;
+        padding: 12px 40px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: 0.3s ease;
+    }
+
+    .submitbtn:hover {
+        background-color: #d63384;
+    }
+
+    .error-message {
+        color: red;
+        margin-top: 10px;
+        text-align: center;
+        font-weight: bold;
+    }
+
+    .success-message {
+        color: green;
+        margin-top: 10px;
+        text-align: center;
+        font-weight: bold;
+    }
+
+    /* Google Map section - full width */
+    .map-container {
+        width: 100%;
+        border-radius: 0;
+        overflow: hidden;
+        box-shadow: 0px 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .map-container iframe {
+        width: 100%;
+        height: 450px;
+        border: 0;
+        display: block;
+    }
+
+    footer {
+        margin-top: 50px;
+        width: 100%;
+        clear: both;
+    }
+
+    /* Mobile responsive */
+    @media (max-width: 768px) {
+        .contact-container {
+            padding: 20px;
+        }
+        .submitbtn {
+            width: 100%;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+{% include 'userheader.html' %}
+<br><br><br><br>
+<section class="contact-wrapper">
+    <div class="contact-container">
+        <h4>Contact Us</h4>
+        <h3>Leave a Message</h3>
+        <p>If you have a question regarding our services, feel free to contact us using the form below.</p>
+
+        <form method="post" action="{% url 'contact' %}">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-6">
+                    <input type="text" name="fname" placeholder="First Name" required>
+                </div>
+                <div class="col-md-6">
+                    <input type="text" name="lname" placeholder="Last Name" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <input type="email" name="email" placeholder="Email ID" required>
+                </div>
+                <div class="col-md-6">
+                    <input type="tel" name="phone" placeholder="Mobile Number" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <textarea name="message" placeholder="Type your message here..." required></textarea>
+                </div>
+            </div>
+
+            <button class="btn submitbtn" type="submit">Submit</button>
+        </form>
+
+        {% if messages %}
+            {% for message in messages %}
+                {% if message.tags == 'error' %}
+                    <p class="error-message">{{ message }}</p>
+                {% else %}
+                    <p class="success-message">{{ message }}</p>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    </div>
+</section>
+
+<!-- Full width map -->
+<div class="map-container">
+   <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3672.894140833777!2d72.48528877509084!3d22.990919879195932!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x395e9aee615392b1%3A0x30d4b8160142adf3!2sL%20J%20Institute%20Of%20Management%20Studies!5e0!3m2!1sen!2sin!4v1762937474874!5m2!1sen!2sin" width="800" height="600" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+</div>
+
+<footer>
+    {% include 'userfooter.html' %}
+</footer>
+
+<script src="{% static 'js/jquery-3.3.1.min.js' %}"></script>
+<script src="{% static 'js/bootstrap.min.js' %}"></script>
+</body>
+</html>

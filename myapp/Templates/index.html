@@ -1,0 +1,265 @@
+{% load static %}
+<!doctype html>
+<html lang="zxx">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Home</title>
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="{% static 'css/style-starter.css' %}">
+  <link href="//fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,600;0,700;1,600&display=swap" rel="stylesheet">
+
+  <!-- Owl Carousel CSS CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css">
+
+  <style>
+    .navbar-nav .nav-link, .Login_SignUp .fa-user-circle-o, .dropdown-menu .dropdown-item {
+      color: black !important;
+      transition: color 0.3s ease;
+    }
+    .navbar-nav .nav-link:hover, .Login_SignUp .fa-user-circle-o:hover, .dropdown-menu .dropdown-item:hover {
+      color: var(--pink) !important;
+    }
+
+    .w3l-populohny-grids {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .w3l-populohny-grids .item figure {
+      position: relative;
+    }
+    .w3l-populohny-grids .item figure img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+    }
+    .video-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 30px;
+      color: #fff;
+      z-index: 2;
+    }
+    .countdown-overlay {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(0,0,0,0.7);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      z-index: 3;
+    }
+    .button-center {
+      text-align: center;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+{% include 'userheader.html' %}
+
+<!-- Main Slider -->
+<section class="w3l-main-slider position-relative" id="home">
+  <div class="companies20-content">
+    <div class="owl-one owl-carousel owl-theme">
+      <div class="item">
+        <div class="slider-info banner-view bg bg2">
+          <div class="banner-info">
+            <h3>Latest Movie Trailers</h3>
+            <a href="#small-dialog1" class="popup-with-zoom-anim play-view1">
+              <span class="video-play-icon"><span class="fa fa-play"></span></span>
+              <h6>Watch Trailer</h6>
+            </a>
+            <div id="small-dialog1" class="zoom-anim-dialog mfp-hide">
+              <iframe src="https://player.vimeo.com/video/358205676" allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="slider-info banner-view banner-top1 bg bg2">
+          <div class="banner-info">
+            <h3>Latest Online Movies</h3>
+            <a href="#small-dialog2" class="popup-with-zoom-anim play-view1">
+              <span class="video-play-icon"><span class="fa fa-play"></span></span>
+              <h6>Watch Trailer</h6>
+            </a>
+            <div id="small-dialog2" class="zoom-anim-dialog mfp-hide">
+              <iframe src="https://player.vimeo.com/video/395376850" allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Popular Movies -->
+<section class="w3l-grids py-5">
+  <div class="container py-lg-3">
+    <h3 class="hny-title">Popular Movies</h3>
+    <div class="w3l-populohny-grids">
+      {% for i in movie %}
+      <div class="item vhny-grid">
+        <div class="box16">
+          <a href="{% url 'movie_details' i.id %}">
+            <figure>
+              <img src="{% if i.movie_image %}{{ i.movie_image.url }}{% else %}{% static 'images/default.jpg' %}{% endif %}" alt="{{ i.name }}">
+              <span class="fa fa-play video-icon"></span>
+            </figure>
+            <div class="box-content">
+              <h4><span>{{ i.name }}</span></h4>
+            </div>
+          </a>
+        </div>
+        <div class="button-center">
+          <a href="{% url 'movie_details' i.id %}" class="btn watch-button">Show Details</a>
+        </div>
+      </div>
+      {% empty %}
+      <p>No popular movies available.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Upcoming Movies -->
+<section class="w3l-grids py-5">
+  <div class="container py-lg-3">
+    <h3 class="hny-title">Upcoming Movies</h3>
+    <div class="w3l-populohny-grids">
+      {% for i in movie1 %}
+      <div class="item vhny-grid">
+        <div class="box16">
+          <a href="{% url 'movie_details' i.id %}">
+            <figure>
+              <div class="countdown-overlay" data-release="{{ i.release_date|date:'Y-m-d' }}T00:00:00">
+                <span class="countdown-timer"></span>
+              </div>
+              <img src="{% if i.movie_image %}{{ i.movie_image.url }}{% else %}{% static 'images/default.jpg' %}{% endif %}" alt="{{ i.name }}">
+              <span class="fa fa-play video-icon"></span>
+            </figure>
+            <div class="box-content">
+              <h4><span>{{ i.name }}</span></h4>
+            </div>
+          </a>
+        </div>
+        <div class="button-center">
+          <a href="{% url 'movie_details' i.id %}" class="btn watch-button">Show Details</a>
+        </div>
+      </div>
+      {% empty %}
+      <p>No upcoming movies available.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Recommended Movies -->
+{% if recommendations %}
+<section class="w3l-grids py-5">
+  <div class="container py-lg-3">
+    <h3 class="hny-title">Recommended For You</h3>
+    <div class="w3l-populohny-grids">
+      {% for i in recommendations %}
+      <div class="item vhny-grid">
+        <div class="box16">
+          <a href="{% url 'movie_details' i.id %}">
+            <figure>
+              <img src="{{ i.movie_image }}" alt="{{ i.name }}">
+              <span class="fa fa-play video-icon"></span>
+            </figure>
+            <div class="box-content">
+              <h4><span>{{ i.name }}</span></h4>
+            </div>
+          </a>
+        </div>
+        <div class="button-center">
+          <a href="{% url 'movie_details' i.id %}" class="btn watch-button">Show Details</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% include 'userfooter.html' %}
+
+<!-- Scripts -->
+<script src="{% static 'js/jquery-1.9.1.min.js' %}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
+<script src="{% static 'js/bootstrap.min.js' %}"></script>
+<script src="{% static 'js/jquery.magnific-popup.min.js' %}"></script>
+
+<!-- Countdown Timer -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll(".countdown-overlay").forEach(cd => {
+    const releaseDate = new Date(cd.getAttribute("data-release")).getTime();
+    const timer = cd.querySelector(".countdown-timer");
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const distance = releaseDate - now;
+      if (distance <= 0) {
+        timer.innerHTML = "🎬 Released!";
+        return;
+      }
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+      timer.innerHTML = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  });
+});
+</script>
+
+<!-- Owl Carousel Init -->
+<script>
+$(document).ready(function () {
+  $('.owl-one').owlCarousel({
+    loop: true,
+    margin: 20,
+    nav: true,
+    autoplay: true,
+    autoplayTimeout: 5000,
+    autoplaySpeed: 1000,
+    items: 1,
+    responsive: {
+      0: { items: 1, nav: false, stagePadding: 40 },
+      480: { items: 1, stagePadding: 60 },
+      667: { items: 1, stagePadding: 80 },
+      1000: { items: 1 }
+    }
+  });
+
+  $('.popup-with-zoom-anim').magnificPopup({
+    type: 'inline',
+    fixedContentPos: false,
+    fixedBgPos: true,
+    overflowY: 'auto',
+    closeBtnInside: true,
+    preloader: false,
+    midClick: true,
+    removalDelay: 300,
+    mainClass: 'my-mfp-zoom-in'
+  });
+});
+</script>
+
+</body>
+</html>
